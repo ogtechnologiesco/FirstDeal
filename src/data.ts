@@ -1,0 +1,140 @@
+import type { Challenge, Pilot } from './types';
+
+export const SEED_CHALLENGES: Challenge[] = [
+  {
+    id: 'ch-stock-report',
+    company: 'Frisch & Fein Lebensmittel',
+    industry: 'Retail · Grocery',
+    title: 'Automated weekly stock report',
+    category: 'Data + Reporting',
+    budget: 1500,
+    timelineWeeks: 2,
+    summary:
+      'We spend ~6 hours every week manually compiling stock reports from three spreadsheets. We want a small tool that merges the exports and produces a consistent weekly report we can hand to purchasing.',
+    scope: [
+      'Combine three CSV/Excel exports into one weekly report',
+      'Flag low-stock items and unusual movement',
+      'Simple handover: instructions our team can follow',
+    ],
+    successCriteria: 'Accurate report generated in under 10 minutes + written handover doc.',
+    postedDaysAgo: 2,
+    status: 'open',
+    applicants: 3,
+  },
+  {
+    id: 'ch-invoice-reminders',
+    company: 'Kanzlei Berger & Partner',
+    industry: 'Professional services · Law',
+    title: 'Automate invoice reminder emails',
+    category: 'Automation',
+    budget: 1200,
+    timelineWeeks: 3,
+    summary:
+      'Our office manager manually checks overdue invoices and writes reminder emails every Friday. We want a small automation that drafts the reminders with the right amounts and references for review before sending.',
+    scope: [
+      'Read open items from our bookkeeping export',
+      'Draft reminder emails per overdue level (1st/2nd/3rd)',
+      'Human review step before anything is sent',
+    ],
+    successCriteria: 'Reminder drafts generated correctly for all overdue items; zero emails sent without approval.',
+    postedDaysAgo: 5,
+    status: 'open',
+    applicants: 5,
+  },
+  {
+    id: 'ch-landing-page',
+    company: 'Stadtbäckerei Hornig',
+    industry: 'Retail · Bakery (4 locations)',
+    title: 'Online pre-order landing page',
+    category: 'Websites + Digital',
+    budget: 2000,
+    timelineWeeks: 4,
+    summary:
+      'Customers keep calling to reserve bread and cakes on weekends. We need a simple page where they can pre-order for pickup at their preferred location, with orders landing in one place our staff can check each morning.',
+    scope: [
+      'Single-page order form with product list and pickup location',
+      'Order notifications consolidated into one daily overview',
+      'Works on phones — most customers are mobile',
+    ],
+    successCriteria: 'A customer can place a pre-order in under 2 minutes; staff see all orders in one view.',
+    postedDaysAgo: 1,
+    status: 'open',
+    applicants: 7,
+  },
+  {
+    id: 'ch-roster',
+    company: 'Praxis Dres. Auer',
+    industry: 'Healthcare · Dental practice',
+    title: 'Digitise staff shift roster',
+    category: 'Operations',
+    budget: 900,
+    timelineWeeks: 2,
+    summary:
+      'Our shift roster lives on a printed sheet in the break room. Changes happen over WhatsApp and get lost. We want a lightweight roster the team can check on their phones and the head nurse can edit.',
+    scope: [
+      'Week view of shifts, editable by one admin',
+      'Read access for the whole team on mobile',
+      'Change log so we can see who edited what',
+    ],
+    successCriteria: 'All 9 staff members can view current week; admin can edit in under a minute.',
+    postedDaysAgo: 8,
+    status: 'in-pilot',
+    applicants: 4,
+  },
+  {
+    id: 'ch-quote-builder',
+    company: 'Werkraum Tischlerei GmbH',
+    industry: 'Light industry · Carpentry',
+    title: 'Faster quote generation for custom orders',
+    category: 'Automation',
+    budget: 2500,
+    timelineWeeks: 4,
+    summary:
+      'Every custom furniture quote takes 2–3 hours of manual calculation. We want a small internal tool where we enter dimensions, materials and labour, and get a consistent PDF quote for the customer.',
+    scope: [
+      'Input form: dimensions, material, labour hours',
+      'Price calculation with our margin rules',
+      'Branded PDF quote output',
+    ],
+    successCriteria: 'A standard quote produced in under 15 minutes that matches our manual pricing.',
+    postedDaysAgo: 3,
+    status: 'open',
+    applicants: 2,
+  },
+  {
+    id: 'ch-review-dash',
+    company: 'Café Konditorei Aida-Nord',
+    industry: 'Hospitality · Café',
+    title: 'Weekly review & ratings dashboard',
+    category: 'Data + Reporting',
+    budget: 1100,
+    timelineWeeks: 3,
+    summary:
+      'Our Google and TripAdvisor reviews sit in different places and nobody looks at trends. We want one small dashboard that pulls our ratings together and shows weekly movement so we can react faster.',
+    scope: [
+      'Aggregate ratings/reviews from 2 platforms',
+      'Weekly trend view: score, count, themes',
+      'Email summary every Monday morning',
+    ],
+    successCriteria: 'Owner sees current ratings and weekly trend in one place without logging into two platforms.',
+    postedDaysAgo: 12,
+    status: 'closed',
+    applicants: 6,
+  },
+];
+
+export const SEED_PILOTS: Pilot[] = [
+  {
+    id: 'p-roster',
+    challengeTitle: 'Digitise staff shift roster',
+    company: 'Praxis Dres. Auer',
+    founder: 'Lena K. — founder, 24',
+    budget: 900,
+    milestones: [
+      { label: 'Scope & acceptance criteria agreed', done: true },
+      { label: 'Prototype roster week view delivered', done: true },
+      { label: 'Team of 9 onboarded for read access', done: false },
+      { label: 'Handover + final acceptance', done: false },
+    ],
+  },
+];
