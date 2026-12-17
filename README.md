@@ -27,7 +27,7 @@ client funds.
 ## Stack
 
 Vite · vanilla TypeScript · hand-written CSS · hash-based routing ·
-Express · MongoDB Atlas
+Express · MongoDB Atlas · Netlify Functions (`serverless-http`)
 
 ## Run
 
@@ -40,10 +40,28 @@ Google account emails) to grant admin access. Then:
 
 ```sh
 npm install
-npm run server  # API on :3001, loads Atlas creds, seeds on first run
-npm run dev     # http://localhost:5173 (proxies /api → :3001)
-npm run build   # tsc + vite build
+npm run server      # API on :3001, loads Atlas creds, seeds on first run
+npm run dev         # http://localhost:5173 (proxies /api → :3001)
+npm run netlify:dev # full stack on :8888 — Vite + function, like production
+npm run build       # tsc + vite build
 ```
+
+## Deploy (Netlify)
+
+The API runs as a Netlify Function (`netlify/functions/api.ts`,
+Express wrapped in `serverless-http`); `netlify.toml` rewrites
+`/api/*` → `/.netlify/functions/api/:splat`.
+
+```sh
+netlify login
+netlify init              # link or create the site
+netlify env:import .env   # push MONGODB_URI, GOOGLE_CLIENT_ID, ADMIN_EMAILS
+netlify deploy --build --prod
+```
+
+Then add `https://<your-site>.netlify.app` to **Authorized JavaScript
+origins** on the Google OAuth client. (`.env` is a gitignored symlink to
+`../atlas-credentials.env` — env vars are read at function cold start.)
 
 ## Structure
 
