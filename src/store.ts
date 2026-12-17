@@ -1,7 +1,4 @@
-import { SEED_CHALLENGES, SEED_PILOTS } from './data';
 import type { Application, Challenge, Pilot } from './types';
-
-const KEY = 'firstdeal.state.v1';
 
 interface State {
   challenges: Challenge[];
@@ -9,25 +6,19 @@ interface State {
   pilots: Pilot[];
 }
 
-function load(): State {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as State;
-  } catch {
-    /* corrupted state — reseed */
-  }
-  const fresh: State = {
-    challenges: [...SEED_CHALLENGES],
-    applications: [],
-    pilots: [...SEED_PILOTS],
-  };
-  return fresh;
+let state: State = { challenges: [], applications: [], pilots: [] };
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  });
+  if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} → ${res.status}`);
+  return res.json() as Promise<T>;
 }
 
-let state = load();
-
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(state));
+export async function initStore(): Promise<void> {
+  state = await api<State>('/api/state');
 }
 
 export function getChallenges(): Challenge[] {
@@ -38,16 +29,14 @@ export function getChallenge(id: string): Challenge | undefined {
   return state.challenges.find((c) => c.id === id);
 }
 
-export function addChallenge(c: Omit<Challenge, 'id' | 'postedDaysAgo' | 'status' | 'applicants'>): Challenge {
-  const challenge: Challenge = {
-    ...c,
-    id: `ch-${Date.now().toString(36)}`,
-    postedDaysAgo: 0,
-    status: 'open',
-    applicants: 0,
-  };
+export async function addChallenge(
+  c: Omit<Challenge, 'id' | 'postedDaysAgo' | 'status' | 'applicants'>,
+): Promise<Challenge> {
+  const challenge = await api<Challenge>('/api/challenges', {
+    method: 'POST',
+    body: JSON.stringify(c),
+  });
   state.challenges.unshift(challenge);
-  save();
   return challenge;
 }
 
@@ -59,16 +48,16 @@ export function applicationsFor(challengeId: string): Application[] {
   return state.applications.filter((a) => a.challengeId === challengeId);
 }
 
-export function addApplication(a: Omit<Application, 'id' | 'submittedAt'>): Application {
-  const app: Application = {
-    ...a,
-    id: `app-${Date.now().toString(36)}`,
-    submittedAt: new Date().toISOString(),
-  };
+export async function addApplication(
+  a: Omit<Application, 'id' | 'submittedAt'>,
+): Promise<Application> {
+  const app = await api<Application>('/api/applications', {
+    method: 'POST',
+    body: JSON.stringify(a),
+  });
   state.applications.push(app);
   const ch = getChallenge(a.challengeId);
   if (ch) ch.applicants += 1;
-  save();
   return app;
 }
 
@@ -76,10 +65,10 @@ export function getPilots(): Pilot[] {
   return state.pilots;
 }
 
-export function toggleMilestone(pilotId: string, index: number) {
-  const pilot = state.pilots.find((p) => p.id === pilotId);
-  if (pilot && pilot.milestones[index]) {
-    pilot.milestones[index].done = !pilot.milestones[index].done;
-    save();
-  }
+export async function toggleMilestone(pilotId: string, index: number): Promise<void> {
+  const pilot = await api<Pilot>(`/api/pilots/${pilotId}/milestones/${index}/toggle`, {
+    method: 'POST',
+  });
+  const i = state.pilots.findIndex((p) => p.id === pilot.id);
+  if (i >= 0) state.pilots[i] = pilot;
 }

@@ -4,7 +4,7 @@ export type Category =
   | 'Websites + Digital'
   | 'Operations';
 
-export type ChallengeStatus = 'open' | 'in-pilot' | 'closed';
+export type ChallengeStatus = 'pending' | 'open' | 'in-pilot' | 'closed';
 
 export interface Challenge {
   id: string;
@@ -20,6 +20,7 @@ export interface Challenge {
   postedDaysAgo: number;
   status: ChallengeStatus;
   applicants: number;
+  userId?: string;
 }
 
 export interface Application {
@@ -30,6 +31,18 @@ export interface Application {
   proposal: string;
   weeks: number;
   submittedAt: string;
+  userId?: string;
+}
+
+export interface User {
+  id: string;
+  googleId: string;
+  email?: string;
+  name?: string;
+  picture?: string;
+  displayName?: string;
+  role?: 'founder' | 'company';
+  bio?: string;
 }
 
 export interface Milestone {

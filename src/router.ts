@@ -3,7 +3,9 @@ export type Route =
   | { name: 'challenges' }
   | { name: 'challenge'; id: string }
   | { name: 'post' }
-  | { name: 'pilots' };
+  | { name: 'pilots' }
+  | { name: 'profile' }
+  | { name: 'admin' };
 
 export function parseHash(): Route {
   const hash = location.hash.replace(/^#\/?/, '');
@@ -17,6 +19,10 @@ export function parseHash(): Route {
       return { name: 'post' };
     case 'pilots':
       return { name: 'pilots' };
+    case 'profile':
+      return { name: 'profile' };
+    case 'admin':
+      return { name: 'admin' };
     default:
       return { name: 'home' };
   }

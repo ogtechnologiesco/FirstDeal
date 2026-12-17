@@ -71,12 +71,19 @@ export function pilotsView(): View {
       </section>
     `,
     mount(root) {
-      root.addEventListener('change', (e) => {
+      root.addEventListener('change', async (e) => {
         const input = (e.target as HTMLElement).closest<HTMLInputElement>(
           'input[type="checkbox"][data-pilot]',
         );
         if (!input) return;
-        toggleMilestone(input.dataset.pilot!, Number(input.dataset.index));
+        try {
+          await toggleMilestone(input.dataset.pilot!, Number(input.dataset.index));
+        } catch (err) {
+          console.error(err);
+          input.checked = !input.checked;
+          alert('Could not save the milestone — is the API server running?');
+          return;
+        }
         const span = input.parentElement!.querySelector('span')!;
         span.classList.toggle('done', input.checked);
         const pilot = getPilots().find((p) => p.id === input.dataset.pilot!)!;

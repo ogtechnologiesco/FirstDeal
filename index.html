@@ -6,9 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="FirstDeal — a curated B2B marketplace connecting young founders with SMEs that have real problems, real budgets and paid pilot projects." />
     <title>FirstDeal — first customers, first revenue, first business</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('firstdeal.theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

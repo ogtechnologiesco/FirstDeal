@@ -61,24 +61,31 @@ export function postChallengeView(): View {
       </section>
     `,
     mount(root) {
-      root.querySelector('#post-form')!.addEventListener('submit', (e) => {
+      root.querySelector('#post-form')!.addEventListener('submit', async (e) => {
         e.preventDefault();
         const f = new FormData(e.target as HTMLFormElement);
         const scope = String(f.get('scope'))
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean);
-        const created = addChallenge({
-          company: String(f.get('company')),
-          industry: String(f.get('industry')),
-          title: String(f.get('title')),
-          category: String(f.get('category')) as Category,
-          budget: Number(f.get('budget')),
-          timelineWeeks: Number(f.get('timelineWeeks')),
-          summary: String(f.get('summary')),
-          scope: scope.length ? scope : ['To be defined with the founder'],
-          successCriteria: String(f.get('successCriteria')),
-        });
+        let created;
+        try {
+          created = await addChallenge({
+            company: String(f.get('company')),
+            industry: String(f.get('industry')),
+            title: String(f.get('title')),
+            category: String(f.get('category')) as Category,
+            budget: Number(f.get('budget')),
+            timelineWeeks: Number(f.get('timelineWeeks')),
+            summary: String(f.get('summary')),
+            scope: scope.length ? scope : ['To be defined with the founder'],
+            successCriteria: String(f.get('successCriteria')),
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Could not publish the challenge — is the API server running?');
+          return;
+        }
         location.hash = `#/challenge/${created.id}`;
       });
     },

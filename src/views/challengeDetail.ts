@@ -1,7 +1,12 @@
 import { addApplication, applicationsFor, getChallenge } from '../store';
+import { getUser } from '../auth';
 import type { View } from './view';
 
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
 const STATUS_LABEL = {
+  pending: 'Under review',
   open: 'Open for applications',
   'in-pilot': 'Pilot running',
   closed: 'Completed',
@@ -58,7 +63,7 @@ export function challengeDetailView(id: string): View {
                   : `<h2>Apply with a proposal</h2>
                <form id="apply-form">
                  <label>Your name
-                   <input name="founderName" required placeholder="e.g. Lena K., 24" />
+                   <input name="founderName" required placeholder="e.g. Lena K., 24" value="${esc(getUser()?.name ?? '')}" />
                  </label>
                  <label>Relevant skills
                    <input name="skills" required placeholder="e.g. Python, data automation, Excel" />
@@ -78,16 +83,22 @@ export function challengeDetailView(id: string): View {
       </section>
     `,
     mount(root) {
-      root.querySelector('#apply-form')?.addEventListener('submit', (e) => {
+      root.querySelector('#apply-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const f = new FormData(e.target as HTMLFormElement);
-        addApplication({
-          challengeId: c.id,
-          founderName: String(f.get('founderName')),
-          skills: String(f.get('skills')),
-          proposal: String(f.get('proposal')),
-          weeks: Number(f.get('weeks')),
-        });
+        try {
+          await addApplication({
+            challengeId: c.id,
+            founderName: String(f.get('founderName')),
+            skills: String(f.get('skills')),
+            proposal: String(f.get('proposal')),
+            weeks: Number(f.get('weeks')),
+          });
+        } catch (err) {
+          console.error(err);
+          alert('Could not submit your application — is the API server running?');
+          return;
+        }
         location.hash = `#/challenge/${c.id}`;
         renderApp();
       });

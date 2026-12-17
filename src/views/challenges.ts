@@ -11,12 +11,13 @@ const CATEGORIES: (Category | 'All')[] = [
 ];
 
 const STATUS_LABEL: Record<ChallengeStatus, string> = {
+  pending: 'Under review',
   open: 'Open for applications',
   'in-pilot': 'Pilot running',
   closed: 'Completed',
 };
 
-function card(c: ReturnType<typeof getChallenges>[number]): string {
+export function challengeCard(c: ReturnType<typeof getChallenges>[number]): string {
   return `
     <a class="challenge-card" href="#/challenge/${c.id}">
       <div class="card-top">
@@ -59,10 +60,10 @@ export function challengesView(): View {
       const grid = root.querySelector<HTMLElement>('#grid')!;
       const render = (cat: string) => {
         const list = getChallenges().filter(
-          (c) => cat === 'All' || c.category === cat,
+          (c) => c.status !== 'pending' && (cat === 'All' || c.category === cat),
         );
         grid.innerHTML = list.length
-          ? list.map(card).join('')
+          ? list.map(challengeCard).join('')
           : '<p class="muted">No challenges in this category yet.</p>';
       };
       render('All');
